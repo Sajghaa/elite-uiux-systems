@@ -5,7 +5,6 @@ import { useSearchParams } from "next/navigation";
 import { useERP } from "@/lib/store";
 import { money, num, shortDate } from "@/lib/format";
 
-// Wrapper for Suspense (Required by Next.js 15 for useSearchParams)
 export default function PrintReport() {
   return (
     <Suspense fallback={<div className="flex h-screen items-center justify-center bg-white text-black">Loading report...</div>}>
@@ -92,7 +91,7 @@ function PrintReportInner() {
               <tr key={i} className="border-b border-neutral-200">
                 {report.columns.map((c) => (
                   <td key={c.key} className="py-2.5" style={{ textAlign: c.align }}>
-                    {r[c.key]}
+                    {(r as Record<string, string | number>)[c.key]}
                   </td>
                 ))}
               </tr>
