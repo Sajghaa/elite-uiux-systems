@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink:       var(--theme-ink);
+  --color-surface:   var(--theme-surface);
+  --color-surface-2: var(--theme-surface-2);
+  --color-line:      var(--theme-line);
+  --color-ivory:     var(--theme-ivory);
+  --color-muted:     var(--theme-muted);
+  --color-amber:     var(--theme-amber);
+  --color-green:     var(--theme-green);
+  --color-red:       var(--theme-red);
+  --color-blue:      var(--theme-blue);
+
+  --font-ui:      var(--font-inter-tight);
+  --font-display: var(--font-instrument-serif);
+
+  --radius-card: 14px;
+}
+
+/* DARK MODE (Default) */
+:root, .dark {
+  --theme-ink:       #0B0D10;
+  --theme-surface:   #12151A;
+  --theme-surface-2: #171B21;
+  --theme-line:      #232830;
+  --theme-ivory:     #F4F1EA;
+  --theme-muted:     #8B9099;
+  --theme-amber:     #E8A33D;
+  --theme-green:     #4ECB8F;
+  --theme-red:       #E5533D;
+  --theme-blue:      #6C8CFF;
+  color-scheme: dark;
+}
+
+/* LIGHT MODE */
+.light {
+  --theme-ink:       #F7F7F5; /* Warm off-white */
+  --theme-surface:   #FFFFFF;
+  --theme-surface-2: #F1F1EE;
+  --theme-line:      #E2E2DF;
+  --theme-ivory:     #18181B; /* Near black text */
+  --theme-muted:     #71717A;
+  --theme-amber:     #D97706; /* Darker amber for contrast */
+  --theme-green:     #059669;
+  --theme-red:       #DC2626;
+  --theme-blue:      #2563EB;
+  color-scheme: light;
+}
+
+@layer base {
+  * { border-color: var(--color-line); }
+  body {
+    background: var(--color-ink);
+    color: var(--color-ivory);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+    background-attachment: fixed;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  
+  .dark body {
+    background-image:
+      radial-gradient(900px 500px at 85% -10%, rgba(232,163,61,0.06), transparent 60%),
+      radial-gradient(700px 400px at 0% 100%, rgba(108,140,255,0.05), transparent 60%);
+  }
+  
+  .light body {
+    background-image:
+      radial-gradient(900px 500px at 85% -10%, rgba(232,163,61,0.04), transparent 60%),
+      radial-gradient(700px 400px at 0% 100%, rgba(108,140,255,0.03), transparent 60%);
+  }
+  ::selection { background: rgba(232,163,61,0.3); }
+}
+
+@layer utilities {
+  .num { font-family: var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .hair { border-color: color-mix(in oklab, var(--color-ivory) 8%, transparent); }
+  
+  .card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
+  }
+  
+  .dark .card {
+    background: linear-gradient(180deg, var(--color-surface-2), var(--color-surface));
+    border-color: color-mix(in oklab, var(--color-ivory) 8%, transparent);
+    box-shadow: inset 0 1px 0 0 color-mix(in oklab, var(--color-ivory) 5%, transparent), 0 12px 32px -16px #000;
+  }
+
+  .light .card {
+    box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.02);
+  }
+
+  .card-hover { transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease; }
+  .card-hover:hover { border-color: color-mix(in oklab, var(--color-amber) 35%, transparent); }
+  .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--color-ivory) 14%, transparent);
+    border-radius: 99px;
+  }
+}
