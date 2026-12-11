@@ -6,6 +6,7 @@ import { ArrowLeft, PackageCheck, ShieldAlert } from "lucide-react";
 import { useERP, useCurrentUser } from "@/lib/store";
 import { can } from "@/lib/permissions";
 import { Button, Card, StatusPill, StockBar } from "@/components/ui/kit";
+import { useToast } from "@/components/ui/Toaster";
 import { num, shortDate } from "@/lib/format";
 
 export default function RequisitionDetail() {
@@ -13,6 +14,7 @@ export default function RequisitionDetail() {
   const router = useRouter();
   const user = useCurrentUser();
   const s = useERP();
+  const { add: addToast } = useToast();
 
   const req = s.requisitions.find((r) => r.id === id);
   const [alloc, setAlloc] = useState<Record<string, number>>({});
@@ -41,6 +43,11 @@ export default function RequisitionDetail() {
       qty: alloc[l.id] ?? Math.min(l.requestedQty - l.issuedQty, available(l.productId)),
     }));
     s.confirmIssuance(req.id, allocations);
+    addToast({
+      type: "success",
+      title: "Stock Issued",
+      desc: `Updated inventory for ${req.code}`,
+    });
     setAlloc({});
   };
 
