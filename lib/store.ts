@@ -23,6 +23,7 @@ type State = {
   expenses: ExpenseEntry[];
   theme: "dark" | "light";
   setTheme: (theme: "dark" | "light") => void;
+  logWaste: (productId: string, qty: number, reason: string) => void;
 
   setRole: (r: Role) => void;
   setGrant: <K extends keyof Grants>(k: K, v: Grants[K]) => void;
@@ -70,6 +71,32 @@ export const useERP = create<State>()(
       expenses: seed.EXPENSES,
       theme: "dark",
       setTheme: (theme) => set({ theme }),
+
+      logWaste: (productId, qty, reason) =>
+        set((s) => {
+          const actor = s.users.find((u) => u.role === s.actingRole)!;
+          const products = s.products.map((p) =>
+            p.id === productId ? { ...p, onHand: Math.max(0, p.onHand - qty) } : p
+          );
+          const product = s.products.find((p) => p.id === productId)!;
+
+          const movement: StockMovement = {
+            id: uid("m"), productId, qty: -qty, type: "damage",
+            refType: "adjustment", refCode: `WASTE-${Date.now().toString().slice(-4)}`,
+            userId: actor.id, at: new Date().toISOString(),
+          };
+
+          return {
+            products,
+            stockMovements: [movement, ...s.stockMovements],
+            audit: [{
+              id: uid("a"), userId: actor.id,
+              action: `Logged waste (${reason})`,
+              target: `${qty} ${product.unit} of ${product.name}`,
+              at: new Date().toISOString(),
+            }, ...s.audit],
+          };
+        }),
 
       entered: false,
       enterAs: (role) => set({ actingRole: role, entered: true }),
